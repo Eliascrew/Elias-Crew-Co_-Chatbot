@@ -135,15 +135,17 @@ async function sendSMSTo(to, text) {
   if (!res.ok) { console.error("Twilio error", res.status, await res.text()); return false; }
   return true;
 }
-async function sendEmailTo(to, subject, html) {
+async function sendEmailTo(to, subject, html, attachments) {
   const { RESEND_API_KEY } = process.env;
   if (!RESEND_API_KEY || !to) return false;
-  const res = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ from: process.env.RESEND_FROM || "Elias Crew Co. <onboarding@resend.dev>", to: [to], subject, html }) });
+  const body = { from: process.env.RESEND_FROM || "Elias Crew Co. <onboarding@resend.dev>", to: [to], subject, html };
+  if (attachments && attachments.length) body.attachments = attachments; // [{ path: url, filename }]
+  const res = await fetch("https://api.resend.com/emails", { method: "POST", headers: { Authorization: "Bearer " + RESEND_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok) { console.error("Resend error", res.status, await res.text()); return false; }
   return true;
 }
 const sendSMS = (text) => sendSMSTo(process.env.LEAD_PHONE, text);     // -> Daniel
-const sendEmail = (subject, html) => sendEmailTo(process.env.LEAD_EMAIL, subject, html); // -> Daniel
+const sendEmail = (subject, html, attachments) => sendEmailTo(process.env.LEAD_EMAIL, subject, html, attachments); // -> Daniel
 
 // Compact label for narrow UIs like Messenger quick replies (<=20 chars).
 function shortLabel(date, tz) {
