@@ -19,6 +19,13 @@
   status = 301
   force = true
 
+# Projects hub lives at projects.html next to the projects/ folder of individual project pages.
+[[redirects]]
+  from = "/projects"
+  to = "/projects.html"
+  status = 200
+  force = true
+
 # Plain-text site summary for AI assistants and search tools.
 [[headers]]
   for = "/llms.txt"
